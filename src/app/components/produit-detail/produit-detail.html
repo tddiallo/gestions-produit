@@ -1,0 +1,71 @@
+<!-- produit-detail.html -->
+<div class="container py-4">
+
+  @if (produit) {
+    <div class="row justify-content-center">
+      <div class="col-md-7">
+        <div class="card shadow-sm">
+
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">{{ produit.nom }}</h5>
+            @if (produit.actif) {
+              <span class="badge bg-success">Actif</span>
+            } @else {
+              <span class="badge bg-secondary">Inactif</span>
+            }
+          </div>
+
+          <div class="card-body">
+            <table class="table table-borderless mb-0">
+              <tbody>
+                <tr>
+                  <th class="text-muted" style="width:140px">Catégorie</th>
+                  <td>{{ produit.categorie }}</td>
+                </tr>
+                <tr>
+                  <th class="text-muted">Prix</th>
+                  <td class="text-success fw-bold fs-5">{{ produit.prix | number }} €</td>
+                </tr>
+                <tr>
+                  <th class="text-muted">Stock</th>
+                  <td>
+                    @switch (true) {
+                      @case (produit.stock === 0) {
+                        <span class="badge bg-danger">Rupture de stock</span>
+                      }
+                      @case (produit.stock <= 3) {
+                        <span class="badge bg-warning text-dark">
+                          {{ produit.stock }} — Stock faible
+                        </span>
+                      }
+                      @default {
+                        <span class="badge bg-success">{{ produit.stock }} unité(s)</span>
+                      }
+                    }
+                  </td>
+                </tr>
+                @if (produit.description) {
+                  <tr>
+                    <th class="text-muted">Description</th>
+                    <td class="text-muted">{{ produit.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-footer d-flex gap-2">
+            <button class="btn btn-outline-secondary" (click)="retourListe()">
+              ← Retour à la liste
+            </button>
+            <a [routerLink]="['/modifier', produit.id]" class="btn btn-warning">
+              ✏️ Modifier
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

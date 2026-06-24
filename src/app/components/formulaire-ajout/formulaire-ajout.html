@@ -1,0 +1,69 @@
+<div class="container mt-5">
+   <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
+     
+     <div class="card-header bg-primary text-white py-3">
+       <h3 class="h5 mb-0">✨ Ajouter un nouveau produit</h3>
+     </div>
+ 
+     <div class="card-body p-4">
+       @if (erreurApi) {
+         <div class="alert alert-danger">{{ erreurApi }}</div>
+       }
+
+       <form #ajoutForm="ngForm" (ngSubmit)="soumettreFormulaire()" novalidate>
+ 
+         <!-- Champ Nom -->
+         <div class="mb-3">
+           <label for="nom" class="form-label fw-semibold">Nom du produit *</label>
+           <input type="text" id="nom" name="nom" class="form-control" required placeholder="Ex: iPhone 15" [(ngModel)]="nouveauProduit.nom" />
+         </div>
+ 
+         <!-- Champ Catégorie -->
+         <div class="mb-3">
+           <label for="categorie" class="form-label fw-semibold">Catégorie *</label>
+           <select id="categorie" name="categorie" class="form-select" required [(ngModel)]="nouveauProduit.categorie">
+             <option value="" disabled selected>Choisir une catégorie...</option>
+             @for (cat of categories; track cat) {
+               <option [value]="cat">{{ cat }}</option>
+             }
+           </select>
+         </div>
+ 
+         <!-- Rangée Prix et Stock -->
+         <div class="row">
+           <div class="col-6 mb-3">
+             <label for="prix" class="form-label fw-semibold">Prix (€) *</label>
+             <input type="number" id="prix" name="prix" class="form-control" required min="0" [(ngModel)]="nouveauProduit.prix" />
+           </div>
+           <div class="col-6 mb-3">
+             <label for="stock" class="form-label fw-semibold">Quantité en stock *</label>
+             <input type="number" id="stock" name="stock" class="form-control" required min="0" [(ngModel)]="nouveauProduit.stock" />
+           </div>
+         </div>
+ 
+         <!-- Champ Description -->
+         <div class="mb-3">
+           <label for="description" class="form-label fw-semibold">Description</label>
+           <textarea id="description" name="description" class="form-control" rows="2" placeholder="Caractéristiques du produit..." [(ngModel)]="nouveauProduit.description"></textarea>
+         </div>
+ 
+         <!-- Switch Statut Actif -->
+         <div class="mb-4 form-check form-switch">
+           <input type="checkbox" id="actif" name="actif" class="form-check-input" [(ngModel)]="nouveauProduit.actif" />
+           <label class="form-check-label" for="actif">Rendre le produit disponible immédiatement</label>
+         </div>
+ 
+         <!-- Actions -->
+         <div class="d-flex justify-content-between border-top pt-3">
+           <a routerLink="/produits" class="btn btn-outline-secondary">Annuler</a>
+           <button type="submit" class="btn btn-primary" [disabled]="ajoutForm.invalid || enCours">
+             {{ enCours ? 'Enregistrement...' : 'Enregistrer' }}
+           </button>
+         </div>
+ 
+       </form>
+     </div>
+ 
+   </div>
+ </div>
+ 

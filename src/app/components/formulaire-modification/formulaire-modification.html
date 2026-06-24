@@ -1,0 +1,103 @@
+<div class="container mt-5">
+  <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
+
+    <div class="card-header bg-warning text-dark py-3">
+      <h3 class="h5 mb-0">✏️ Modifier le produit</h3>
+    </div>
+
+    @if (produitEdite) {
+      <div class="card-body p-4">
+        <form #modifForm="ngForm" (ngSubmit)="soumettreFormulaire()">
+
+          <div class="mb-3">
+            <label for="nom" class="form-label fw-semibold">Nom du produit *</label>
+            <input
+              type="text"
+              id="nom"
+              name="nom"
+              class="form-control"
+              required
+              value="{{ produitEdite.nom }}"
+              placeholder="Ex: iPhone 15"
+              [(ngModel)]="produitEdite.nom"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="categorie" class="form-label fw-semibold">Catégorie *</label>
+            <select
+              id="categorie"
+              name="categorie"
+              class="form-select"
+              required
+              [(ngModel)]="produitEdite.categorie"
+            >
+              @for (cat of categories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label for="prix" class="form-label fw-semibold">Prix (€) *</label>
+              <input
+                type="number"
+                id="prix"
+                name="prix"
+                class="form-control"
+                required
+                min="0"
+                [(ngModel)]="produitEdite.prix"
+              />
+            </div>
+            <div class="col-6 mb-3">
+              <label for="stock" class="form-label fw-semibold">Quantité en stock *</label>
+              <input
+                type="number"
+                id="stock"
+                name="stock"
+                class="form-control"
+                required
+                min="0"
+                [(ngModel)]="produitEdite.stock"
+              />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label fw-semibold">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              class="form-control"
+              rows="2"
+              placeholder="Caractéristiques du produit..."
+              [(ngModel)]="produitEdite.description"
+            ></textarea>
+          </div>
+
+          <div class="mb-4 form-check form-switch">
+            <input
+              type="checkbox"
+              id="actif"
+              name="actif"
+              class="form-check-input"
+              [(ngModel)]="produitEdite.actif"
+            />
+            <label class="form-check-label" for="actif">Produit disponible à la vente</label>
+          </div>
+
+          <div class="d-flex justify-content-between border-top pt-3">
+            <a routerLink="/produits" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-warning" [disabled]="modifForm.invalid">
+              Mettre à jour
+            </button>
+          </div>
+
+        </form>
+      </div>
+    }
+
+  </div>
+</div>

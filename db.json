@@ -1,0 +1,31 @@
+{
+  "produits": [
+    {
+      "id": 1,
+      "nom": "Laptop Dell XPS 15",
+      "description": "Intel i7, 16 Go RAM",
+      "prix": 4300,
+      "stock": 5,
+      "categorie": "Informatique",
+      "actif": true
+    },
+    {
+      "id": 2,
+      "nom": "iPhone 15 Pro",
+      "description": "A17 Pro, 256 Go",
+      "prix": 5200,
+      "stock": 0,
+      "categorie": "Mobile",
+      "actif": true
+    },
+    {
+      "id": 3,
+      "nom": "Souris Logitech MX",
+      "description": "Sans fil, rechargeable",
+      "prix": 89,
+      "stock": 20,
+      "categorie": "Accessoires",
+      "actif": true
+    }
+  ]
+}

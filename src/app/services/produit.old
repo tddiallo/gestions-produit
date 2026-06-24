@@ -1,0 +1,122 @@
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { Produit } from '../models/produit'; 
+import { HttpClient } from '@angular/common/http';
+@Injectable({ providedIn: 'root' }) 
+
+export class ProduitService { 
+  //les services sont des classes qui fournissent des fonctionnalités partagées à travers l'application.
+  // Ils sont généralement utilisés pour gérer les données, la logique métier, ou les interactions avec des API externes.
+  // En Angular, les services sont souvent injectés dans les composants ou d'autres services pour permettre la réutilisation du code et la séparation des préoccupations.
+  // Dans ce cas, le ProduitService gère une liste de produits et fournit des méthodes pour créer, lire, mettre à jour et supprimer des produits.
+  // Le décorateur @Injectable({ providedIn: 'root' }) indique que ce service est disponible à l'échelle de l'application, ce qui signifie qu'il sera instancié une seule fois et partagé entre tous les composants qui en ont besoin.
+  // Le service utilise des signaux pour gérer l'état de la liste des produits et 
+  // fournir des données réactives aux composants qui s'y abonnent.
+  // Ressources :
+  // - Documentation Angular : https://angular.io/guide/architecture-services
+  // - Documentation TypeScript : https://www.typescriptlang.org/docs/handbook/classes.html
+  // un signal est une valeur réactive qui peut être lue et mise à jour. Lorsqu'un signal est mis à jour,
+    //  tous les composants ou services qui y sont abonnés sont automatiquement notifiés et peuvent réagir en conséquence.
+  // Les signaux sont particulièrement utiles pour gérer l'état de l'application de manière efficace et réactive,
+  // l'etat de l'application de manière efficace et réactive, en évitant les problèmes de synchronisation et en améliorant les performances.
+  // l'etat de  l'application signifie l'ensemble des données et des informations qui décrivent la situation actuelle de l'application,
+  //     en évitant les problèmes de synchronisation et en améliorant les performances.
+  // Dans ce service, nous utilisons un signal privé _produits pour stocker la liste des produits, 
+  // et un signal public produits en lecture seule pour permettre aux composants d'accéder à cette liste 
+  // sans pouvoir la modifier directement.
+  // Les signals calculés nbActifs, nbRupture et prixMoyen sont automatiquement mis à jour lorsque la liste des produits change,
+  // ce qui permet aux composants de réagir en temps réel aux modifications de l'état des produits.
+
+  // Signal privé — seul ce service peut modifier la liste
+  // private _produits = signal<Produit[]>  ([
+  //   { id: 1, nom: 'Laptop Dell', description: 'Intel i7, 16 Go', prix: 4300, stock: 5, categorie: 'Informatique', actif: true },
+  //   { id: 2, nom: 'iPhone 15', description: 'A17 Pro, 256 Go', prix: 5200, stock: 0, categorie: 'Mobile', actif: true },
+  //   { id: 3, nom: 'Souris Logitech', description: 'Sans fil, rechargeable', prix: 89, stock: 20, categorie: 'Accessoires', actif: true },
+  //   { id: 4, nom: 'Samsung Galaxy', description: 'Snapdragon 8 Gen 3', prix: 3800, stock: 3, categorie: 'Mobile', actif: false },
+  // ]);
+
+
+  private http = inject(HttpClient);
+
+   readonly _produits = signal<Produit[]>([]);
+  private apiUrl = 'http://localhost:3000/produits';
+
+
+  chargerProduits(): void {
+
+    this.http.get<Produit[]>(this.apiUrl)
+      .subscribe(data => { // la méthode subscribe est utilisée pour s'abonner à l'observable retourné par la méthode get de HttpClient.
+  
+        this._produits.set(data);
+  
+      });
+  
+  }
+
+  // Signal public en lecture seule — les composants peuvent lire
+  //readonly produits = this._produits.asReadonly();
+
+  // pour recuperer la lise de produite dans le composant produits, nous utilisons le signal produits du service ProduitService,
+  // qui est une version en lecture seule du signal privé _produits. 
+  // Cela permet aux composants d'accéder à la liste des produits sans pouvoir la modifier directement, 
+  // garantissant ainsi que la gestion de l'état des produits reste centralisée dans le service.
+  // on va ecrire dans le composant produit :
+  // la methode asReadonly() est utilisée pour créer une version en lecture seule du signal _produits,
+  // ce qui signifie que les composants qui y accèdent ne peuvent pas modifier directement la liste des produits.
+  // Cela permet de garantir que la gestion de l'état des produits est centralisée dans le service, 
+  // et que les composants ne peuvent pas introduire de modifications non contrôlées ou inattendues à l'état des produits.
+
+  // Signals calculés — se mettent à jour automatiquement
+  readonly nbActifs = computed(() => this._produits().filter(p => p.actif).length);
+  readonly nbRupture = computed(() => this._produits().filter(p => p.stock === 0).length);
+  readonly prixMoyen = computed((): number => {
+    const liste = this._produits();
+    if (liste.length === 0) return 0;
+    return Math.round(liste.reduce((s, p) => s + p.prix, 0) / liste.length);
+  });
+
+  // ── CREATE ─────────────────────────────────────────────────────
+  // Omit = un Produit sans le champ id
+  // (le service génère l'id — le formulaire ne le connaît pas)
+  ajouter(produit: Omit<Produit, 'id'>): void {
+    const newId = Math.max(0, ...this._produits().map(p => p.id)) + 1; //per
+    this._produits.update(liste => [...liste, { ...produit, id: newId }]); //
+  }
+
+
+  // ── READ par id ────────────────────────────────────────────────
+  getById(id: number): Produit | undefined {
+    return this._produits().find(p => p.id === id);
+  }
+  // Details :
+  // - La méthode getById prend un id en paramètre et retourne le produit correspondant ou undefined si aucun produit n'a cet id.
+  // - Elle utilise la méthode find pour parcourir la liste des produits et vérifier si l'id du produit correspond à l'id recherché.
+  // - Le résultat est soit le produit trouvé, soit undefined si aucun produit ne correspond.
+  // - Cette méthode est utilisée dans le composant ProduitDetail pour afficher les détails d'un produit sélectionné.
+  // - Ressources :
+  //   - Documentation Angular : https://angular.io/guide/component-interaction#parent-and-children-communicate-via-a-service
+  //   - Documentation TypeScript : https://www.typescriptlang.org/docs/handbook/interfaces.html
+  details(id: number): Produit | undefined {
+    return this._produits().find(p => p.id === id);
+  }
+
+  // ── UPDATE ─────────────────────────────────────────────────────
+  // On remplace le produit dont l'id correspond par le produit modifié (en créant une nouvelle liste)
+  // le ? { ...produit } : p signifie que si l'id du produit correspond, on crée une nouvelle copie du produit modifié
+  //  (en utilisant la syntaxe de décomposition ...), sinon on garde le produit tel quel dans la liste.
+  modifier(produit: Produit): void {
+    this._produits.update(liste => liste.map(p => p.id === produit.id ? { ...produit } : p) );
+  }
+
+  // ── DELETE ─────────────────────────────────────────────────────
+  supprimer(id: number): void {
+    this._produits.update(liste => liste.filter(p => p.id !== id));
+  } 
+
+  // ── TOGGLE actif / inactif ─────────────────────────────────────
+  toggleActif(id: number): void {
+    this._produits.update(liste => liste.map(p => p.id === id ? { ...p, actif: !p.actif } : p) );
+  }
+
+  
+ 
+}
